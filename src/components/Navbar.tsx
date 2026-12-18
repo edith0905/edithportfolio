@@ -6,15 +6,15 @@ import {
   NavigationMenuItem,
 } from "@/components/ui/navigation-menu";
 import Link from "next/link";
-import { FaGithub, FaLinkedin, FaBars } from "react-icons/fa";
+import { FaGithub, FaLinkedin, FaBars, FaWhatsapp } from "react-icons/fa";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
-type SectionKey = "accueil" | "about" | "projects" | "contact";
+type SectionKey = "home" | "about" | "projects" | "contact";
 
 type NavbarProps = {
   refs: {
-    accueil: React.RefObject<HTMLElement | null>;
+    home: React.RefObject<HTMLElement | null>;
     about: React.RefObject<HTMLElement | null>;
     projects: React.RefObject<HTMLElement | null>;
     contact: React.RefObject<HTMLElement | null>;
@@ -25,7 +25,7 @@ type NavbarProps = {
 export function Navbar({ refs }: NavbarProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSticky, setIsSticky] = useState(false);
-  const [activeSection, setActiveSection] = useState<SectionKey>("accueil");
+  const [activeSection, setActiveSection] = useState<SectionKey>("home");
 
   // Scroll smooth
   const scrollTo = (key: SectionKey) => {
@@ -50,7 +50,7 @@ export function Navbar({ refs }: NavbarProps) {
           }
         });
       },
-      { threshold: 0.6 }
+      { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
     );
 
     Object.values(refs).forEach((ref) => {
@@ -61,7 +61,7 @@ export function Navbar({ refs }: NavbarProps) {
   }, [refs]);
 
   const navItems: { key: SectionKey; label: string }[] = [
-    { key: "accueil", label: "Accueil" },
+    { key: "home", label: "Accueil" },
     { key: "about", label: "A propos" },
     { key: "projects", label: "Mes Réalisations" },
     { key: "contact", label: "Contact" },
@@ -80,7 +80,7 @@ export function Navbar({ refs }: NavbarProps) {
     >
       {/* LOGO */}
       <Link href="/" className="text-3xl font-bold text-sky-900">
-        Edith
+        EHLO Edith
       </Link>
 
       {/* DESKTOP MENU */}
@@ -113,12 +113,16 @@ export function Navbar({ refs }: NavbarProps) {
 
       {/* SOCIAL */}
       <div className="hidden md:flex gap-4 text-2xl text-gray-700">
-        <a href="#" className="hover:text-sky-600 transition">
+        <a href="https://github.com/edith0905" target="_blank" rel="noopener noreferrer" className="hover:text-sky-600 transition">
           <FaGithub />
         </a>
-        <a href="#" className="hover:text-sky-600 transition">
+        <a href="https://www.linkedin.com/in/edith-ehlo-75644a1b9" target="_blank" rel="noopener noreferrer" className="hover:text-sky-600 transition">
           <FaLinkedin />
         </a>
+        <a href="https://wa.me/22890090240" target="_blank" rel="noopener noreferrer" className="hover:text-sky-600 transition">
+          <FaWhatsapp />
+        </a>
+
       </div>
 
       {/* MOBILE */}

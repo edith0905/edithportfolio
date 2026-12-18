@@ -12,23 +12,60 @@ interface ContactProps {
   contactRef: React.RefObject<HTMLElement | null>;
 }
 
+type Status = "idle" | "loading" | "success" | "error";
+
+const initialForm = {
+  name: "",
+  email: "",
+  subject: "",
+  message: "",
+  website: "", // honeypot anti-spam (champ caché)
+};
+
 export function Contact({ contactRef }: ContactProps) {
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  });
+  const [form, setForm] = useState(initialForm);
+  const [status, setStatus] = useState<Status>("idle");
+  const [feedback, setFeedback] = useState("");
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+    if (status === "success" || status === "error") setStatus("idle");
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log(form);
+    if (status === "loading") return;
+
+    setStatus("loading");
+    setFeedback("");
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || !data.ok) {
+        throw new Error(
+          data.error || "L'envoi a échoué. Réessayez dans un instant."
+        );
+      }
+
+      setStatus("success");
+      setFeedback("Message envoyé ! Je vous répondrai rapidement.");
+      setForm(initialForm);
+    } catch (err) {
+      setStatus("error");
+      setFeedback(
+        err instanceof Error
+          ? err.message
+          : "L'envoi a échoué. Réessayez dans un instant."
+      );
+    }
   };
 
   return (
@@ -60,7 +97,7 @@ export function Contact({ contactRef }: ContactProps) {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
-              className="bg-sky-600 text-white rounded-2xl p-10 shadow-xl"
+              className="bg-sky-950 text-white rounded-2xl p-10 shadow-xl"
             >
               <h3 className="text-3xl font-bold mb-4">
                 Contact Info
@@ -82,7 +119,7 @@ export function Contact({ contactRef }: ContactProps) {
                       Localisation
                     </h4>
                     <p className="text-sm text-sky-100">
-                      Agoè-Télessou, Lomé, Togo
+                      Adidogomé-Kohé, Lomé, Togo
                     </p>
                   </div>
                 </div>
@@ -139,13 +176,27 @@ export function Contact({ contactRef }: ContactProps) {
                 onSubmit={handleSubmit}
                 className="space-y-6"
               >
+                {/* Honeypot : invisible pour les humains, rempli par les robots */}
+                <input
+                  type="text"
+                  name="website"
+                  value={form.website}
+                  onChange={handleChange}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="absolute -left-[9999px] h-0 w-0 opacity-0"
+                />
+
                 <div className="grid sm:grid-cols-2 gap-6">
                   <input
                     name="name"
                     placeholder="Votre nom"
+                    aria-label="Votre nom"
                     value={form.name}
                     onChange={handleChange}
                     required
+                    maxLength={100}
                     className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-sky-600 outline-none"
                   />
 
@@ -153,6 +204,7 @@ export function Contact({ contactRef }: ContactProps) {
                     type="email"
                     name="email"
                     placeholder="Votre email"
+                    aria-label="Votre email"
                     value={form.email}
                     onChange={handleChange}
                     required
@@ -163,8 +215,10 @@ export function Contact({ contactRef }: ContactProps) {
                 <input
                   name="subject"
                   placeholder="Sujet"
+                  aria-label="Sujet"
                   value={form.subject}
                   onChange={handleChange}
+                  maxLength={150}
                   className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-sky-600 outline-none"
                 />
 
@@ -172,18 +226,39 @@ export function Contact({ contactRef }: ContactProps) {
                   name="message"
                   rows={5}
                   placeholder="Votre message"
+                  aria-label="Votre message"
                   value={form.message}
                   onChange={handleChange}
                   required
+                  maxLength={5000}
                   className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-sky-600 outline-none resize-none"
                 />
+
+                {/* Retour à l'utilisateur */}
+                {status === "success" && (
+                  <p
+                    role="status"
+                    className="rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800"
+                  >
+                    {feedback}
+                  </p>
+                )}
+                {status === "error" && (
+                  <p
+                    role="alert"
+                    className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+                  >
+                    {feedback}
+                  </p>
+                )}
 
                 <div className="text-center">
                   <button
                     type="submit"
-                    className="px-10 py-3 bg-sky-600 text-white rounded-full font-medium hover:bg-sky-700 cursor-pointer transition"
+                    disabled={status === "loading"}
+                    className="px-10 py-3 bg-sky-600 text-white rounded-full font-medium hover:bg-sky-700 cursor-pointer transition disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Envoyer
+                    {status === "loading" ? "Envoi en cours..." : "Envoyer"}
                   </button>
                 </div>
               </form>

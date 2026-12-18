@@ -15,9 +15,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Ama – Développeur Web",
+  title: "EHLO Edith – Développeuse Web",
   description:
-    "Portfolio de Ama, développeur web spécialisé en Next.js, React et solutions digitales modernes.",
+    "Portfolio de EHLO Edith, développeuse web spécialisé en Next.js, React et solutions digitales modernes.",
 };
 
 export default function RootLayout({

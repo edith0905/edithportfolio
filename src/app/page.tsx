@@ -11,7 +11,7 @@ import { Skills } from "@/components/Skills";
 
 export default function HomePage() {
   const sections = {
-    accueil: useRef<HTMLElement | null>(null),
+    home: useRef<HTMLElement | null>(null),
     about: useRef<HTMLElement | null>(null),
     projects: useRef<HTMLElement | null>(null),
     contact: useRef<HTMLElement | null>(null),
@@ -22,7 +22,7 @@ export default function HomePage() {
       <Navbar refs={sections} />
 
       <Hero
-        accueilRef={sections.accueil}
+        homeRef={sections.home}
         projectsRef={sections.projects}
       />
 
